@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Workflow Architect — Landing Page Build Pipeline</title>
+<style>
+  :root{
+    --bg:#0B0F14;
+    --bg-alt:#0F151C;
+    --surface:#121A24;
+    --surface-2:#172230;
+    --line:#24333F;
+    --line-strong:#324759;
+    --text:#E8EDF2;
+    --muted:#8CA0B3;
+    --accent:#5EEAD4;
+    --accent-dim:#2F5C55;
+    --amber:#F5A623;
+    --amber-dim:#4A3413;
+    --radius:2px;
+    --maxw:1180px;
+    --font-display: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-body: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  }
+  html[data-theme="light"]{
+    --bg:#F4F7F9;
+    --bg-alt:#ECF1F4;
+    --surface:#FFFFFF;
+    --surface-2:#F2F6F8;
+    --line:#D7E1E8;
+    --line-strong:#B9CAD4;
+    --text:#101820;
+    --muted:#51677A;
+    --accent:#0E8C79;
+    --accent-dim:#CDEEE8;
+    --amber:#A0620A;
+    --amber-dim:#F5E3C6;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.55;
+    transition:background .35s ease, color .35s ease;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:48px 48px;
+    background-attachment:fixed;
+    background-position:-1px -1px;
+  }
+  html[data-theme="light"] body{ background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      opacity:1;
+  }
+  ::selection{ background:var(--accent); color:#04231E; }
+  a{ color:var(--accent); }
+  button{ font-family:inherit; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 28px; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{ display:flex; align-items:center; justify-content:space-between; padding:14px 28px; max-width:var(--maxw); margin:0 auto; }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:var(--font-mono); font-size:14px; letter-spacing:.04em; }
+  .brand .dot{ width:8px; height:8px; background:var(--accent); border-radius:50%; box-shadow:0 0 8px var(--accent); }
+  .brand b{ font-weight:700; }
+  .brand span.tag{ color:var(--muted); font-size:12px; border:1px solid var(--line-strong); padding:2px 6px; border-radius:2px; }
+  .topbar-actions{ display:flex; gap:8px; align-items:center; }
+  .btn{
+    background:var(--surface); color:var(--text); border:1px solid var(--line-strong);
+    padding:8px 14px; border-radius:var(--radius); cursor:pointer; font-size:13px;
+    display:inline-flex; align-items:center; gap:6px; transition:.2s border-color, .2s background, .2s transform;
+  }
+  .btn:hover{ border-color:var(--accent); transform:translateY(-1px); }
+  .btn.primary{ background:var(--accent); color:#04231E; border-color:var(--accent); font-weight:600; }
+  .btn.primary:hover{ filter:brightness(1.08); }
+  .btn.icon{ padding:8px 10px; }
+
+  /* ---------- Hero ---------- */
+  .hero{ padding:64px 0 24px; }
+  .eyebrow{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent); display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .eyebrow::before{ content:""; width:22px; height:1px; background:var(--accent); display:inline-block; }
+  h1.hero-title{
+    font-family:var(--font-display); font-weight:800; letter-spacing:-.02em;
+    font-size:clamp(34px,5.4vw,58px); margin:0 0 18px; max-width:16ch; line-height:1.04;
+  }
+  .hero-sub{ color:var(--muted); font-size:17px; max-width:62ch; margin-bottom:8px; }
+  .hero-path{
+    font-family:var(--font-mono); font-size:13px; color:var(--text); background:var(--surface);
+    border:1px solid var(--line-strong); display:inline-flex; gap:8px; padding:8px 12px; border-radius:2px; margin-top:14px;
+    flex-wrap:wrap;
+  }
+  .hero-path b{ color:var(--accent); font-weight:600; }
+  .hero-path .sep{ color:var(--muted); }
+
+  /* ---------- Pipeline diagram (signature element) ---------- */
+  .pipeline-shell{ margin:44px 0 8px; border:1px solid var(--line-strong); background:var(--surface); border-radius:4px; overflow:hidden; }
+  .pipeline-head{ display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); }
+  .pipeline-head h2{ font-size:13px; text-transform:uppercase; letter-spacing:.1em; margin:0; font-family:var(--font-mono); color:var(--muted); }
+  .pipeline-svg-wrap{ padding:8px 8px 4px; overflow-x:auto; }
+  svg.pipeline{ display:block; width:100%; min-width:720px; height:auto; }
+  .node-circle{ fill:var(--surface); stroke:var(--line-strong); stroke-width:2; transition:.25s; }
+  .node-group{ cursor:pointer; }
+  .node-group:hover .node-circle{ stroke:var(--accent); }
+  .node-group.done .node-circle{ fill:var(--accent-dim); stroke:var(--accent); }
+  .node-num{ font-family:var(--font-mono); font-size:15px; fill:var(--text); font-weight:700; }
+  .node-label{ font-family:var(--font-mono); font-size:11px; fill:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .node-group:hover .node-label{ fill:var(--text); }
+  .pipe-line{ stroke:var(--line-strong); stroke-width:2; fill:none; }
+  .pipe-pulse{ stroke:var(--accent); stroke-width:2; fill:none; stroke-dasharray:6 10; animation:dash 3.2s linear infinite; opacity:.85;}
+  @keyframes dash{ to{ stroke-dashoffset:-160; } }
+
+  /* ---------- Progress bar ---------- */
+  .progress-shell{ padding:16px 20px 20px; }
+  .progress-track{ height:6px; background:var(--surface-2); border-radius:4px; overflow:hidden; border:1px solid var(--line); }
+  .progress-fill{ height:100%; background:var(--accent); width:0%; transition:width .4s ease; }
+  .progress-label{ font-family:var(--font-mono); font-size:12px; color:var(--muted); margin-top:8px; display:flex; justify-content:space-between; }
+
+  /* ---------- Section shell ---------- */
+  section{ padding:56px 0; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:26px; flex-wrap:wrap; }
+  .section-head h2{ font-family:var(--font-display); font-size:clamp(24px,3vw,32px); margin:0; letter-spacing:-.01em; }
+  .section-head .section-note{ color:var(--muted); font-size:14px; }
+  hr.rule{ border:none; border-top:1px solid var(--line); margin:0; }
+
+  /* ---------- Stage cards ---------- */
+  .stage{ border:1px solid var(--line-strong); background:var(--surface); border-radius:4px; margin-bottom:20px; overflow:hidden; scroll-margin-top:90px; }
+  .stage-header{ display:flex; align-items:center; gap:16px; padding:20px 22px; cursor:pointer; user-select:none; }
+  .stage-num{ font-family:var(--font-mono); font-size:22px; color:var(--accent); font-weight:700; min-width:34px; }
+  .stage-title-wrap{ flex:1; min-width:0; }
+  .stage-title-wrap h3{ margin:0 0 4px; font-size:19px; font-family:var(--font-display); }
+  .stage-meta{ display:flex; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:12.5px; font-family:var(--font-mono); }
+  .stage-meta span{ display:flex; align-items:center; gap:5px; }
+  .stage-check{ display:flex; align-items:center; gap:8px; }
+  .stage-check input{ width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
+  .chev{ transition:transform .25s; color:var(--muted); }
+  .stage.open .chev{ transform:rotate(180deg); }
+  .stage-body{ max-height:0; overflow:hidden; transition:max-height .35s ease; border-top:1px solid var(--line); }
+  .stage.open .stage-body{ max-height:6000px; }
+  .stage-body-inner{ padding:22px; display:grid; gap:26px; grid-template-columns:1fr; }
+  @media(min-width:900px){ .stage-body-inner{ grid-template-columns:1.15fr .85fr; } }
+
+  .block h4{
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent);
+    margin:0 0 10px; display:flex; align-items:center; gap:8px;
+  }
+  .block h4::before{ content:""; width:14px; height:1px; background:var(--accent); }
+  .block{ margin-bottom:22px; }
+  .block ul{ margin:0; padding-left:18px; }
+  .block li{ margin-bottom:6px; font-size:14.5px; }
+  .block p{ margin:0; font-size:14.5px; color:var(--text); }
+
+  .tool-card{ border:1px solid var(--line); background:var(--surface-2); border-radius:3px; padding:12px 14px; margin-bottom:10px; }
+  .tool-card .tool-name{ font-family:var(--font-mono); font-weight:700; font-size:14px; display:flex; justify-content:space-between; align-items:center; }
+  .tool-card .tool-name .badge{ font-size:10px; background:var(--accent-dim); color:var(--accent); padding:2px 7px; border-radius:12px; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.05em; }
+  .tool-card .tool-why{ font-size:13.5px; color:var(--muted); margin-top:6px; }
+  .tool-card .tool-alt{ font-size:12.5px; color:var(--muted); margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); }
+  .tool-card .tool-alt b{ color:var(--text); font-weight:600; }
+
+  .prompt-box{ position:relative; background:var(--bg-alt); border:1px solid var(--line); border-radius:3px; padding:14px 40px 14px 14px; margin-bottom:10px; font-family:var(--font-mono); font-size:12.5px; color:var(--text); white-space:pre-wrap; }
+  .prompt-copy{ position:absolute; top:10px; right:8px; background:transparent; border:1px solid var(--line-strong); color:var(--muted); font-size:11px; padding:4px 8px; border-radius:2px; cursor:pointer; }
+  .prompt-copy:hover{ color:var(--accent); border-color:var(--accent); }
+
+  .mistake-item{ display:flex; gap:8px; font-size:14px; margin-bottom:8px; }
+  .mistake-item .x{ color:var(--amber); font-family:var(--font-mono); font-weight:700; }
+
+  .task-item{ display:flex; align-items:flex-start; gap:8px; font-size:14.5px; margin-bottom:8px; }
+  .task-item input{ margin-top:3px; accent-color:var(--accent); cursor:pointer; }
+
+  .notes-area textarea{
+    width:100%; min-height:90px; background:var(--bg-alt); border:1px solid var(--line-strong); color:var(--text);
+    font-family:var(--font-body); font-size:13.5px; padding:10px; border-radius:3px; resize:vertical;
+  }
+  .notes-area .save-hint{ font-size:11.5px; color:var(--muted); margin-top:5px; font-family:var(--font-mono); }
+
+  .stat-row{ display:flex; gap:18px; flex-wrap:wrap; }
+  .stat{ background:var(--surface-2); border:1px solid var(--line); padding:10px 14px; border-radius:3px; min-width:110px; }
+  .stat .num{ font-family:var(--font-mono); font-size:20px; font-weight:700; color:var(--accent); }
+  .stat .lbl{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+
+  /* ---------- Decision tree ---------- */
+  .tree-card{ border:1px solid var(--line-strong); background:var(--surface); border-radius:4px; padding:26px; }
+  .tree-q{ font-family:var(--font-display); font-size:18px; margin-bottom:16px; }
+  .tree-options{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .tree-crumbs{ font-family:var(--font-mono); font-size:12px; color:var(--muted); margin-bottom:20px; display:flex; gap:6px; flex-wrap:wrap; }
+  .tree-crumbs span{ background:var(--surface-2); padding:3px 8px; border-radius:10px; border:1px solid var(--line); }
+  .tree-result{ background:var(--accent-dim); border:1px solid var(--accent); border-radius:3px; padding:16px; margin-top:6px; }
+  .tree-result h4{ margin:0 0 8px; font-family:var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
+  .tree-result p{ margin:0; font-size:14.5px; }
+
+  /* ---------- Comparison table ---------- */
+  .compare-wrap{ overflow-x:auto; border:1px solid var(--line-strong); border-radius:4px; }
+  table.compare{ width:100%; border-collapse:collapse; min-width:720px; }
+  table.compare th, table.compare td{ text-align:left; padding:12px 14px; font-size:13.5px; border-bottom:1px solid var(--line); }
+  table.compare th{ background:var(--surface-2); font-family:var(--font-mono); font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  table.compare tr:last-child td{ border-bottom:none; }
+  table.compare td.tool-col{ font-weight:700; font-family:var(--font-mono); color:var(--accent); }
+
+  /* ---------- Bookmarks ---------- */
+  .bookmark-btn{ background:transparent; border:none; cursor:pointer; color:var(--muted); font-size:16px; line-height:1; padding:2px; }
+  .bookmark-btn.active{ color:var(--amber); }
+  .bookmarks-panel{ position:fixed; right:0; top:0; height:100%; width:320px; max-width:88vw; background:var(--surface); border-left:1px solid var(--line-strong); z-index:80; transform:translateX(100%); transition:transform .3s ease; padding:22px; overflow-y:auto; }
+  .bookmarks-panel.open{ transform:translateX(0); }
+  .bookmarks-panel h3{ font-family:var(--font-mono); font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin-top:0; display:flex; justify-content:space-between; align-items:center; }
+  .bookmark-item{ border:1px solid var(--line); background:var(--surface-2); border-radius:3px; padding:10px 12px; margin-bottom:10px; font-size:13px; cursor:pointer; }
+  .bookmark-item:hover{ border-color:var(--accent); }
+  .overlay-bg{ position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:70; opacity:0; pointer-events:none; transition:opacity .3s; }
+  .overlay-bg.open{ opacity:1; pointer-events:auto; }
+
+  /* ---------- Closing sections ---------- */
+  .grid-2{ display:grid; gap:22px; grid-template-columns:1fr; }
+  @media(min-width:800px){ .grid-2{ grid-template-columns:1fr 1fr; } }
+  .card{ border:1px solid var(--line-strong); background:var(--surface); border-radius:4px; padding:22px; }
+  .card h3{ font-family:var(--font-display); font-size:17px; margin:0 0 14px; }
+  .chip-row{ display:flex; gap:8px; flex-wrap:wrap; }
+  .chip{ font-family:var(--font-mono); font-size:12px; background:var(--surface-2); border:1px solid var(--line); padding:5px 10px; border-radius:14px; color:var(--text); }
+  .stack-row{ display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px dashed var(--line); font-size:14px; }
+  .stack-row:last-child{ border-bottom:none; }
+  .stack-row .role{ color:var(--muted); font-family:var(--font-mono); font-size:11.5px; text-transform:uppercase; }
+
+  footer{ padding:40px 0 70px; color:var(--muted); font-size:12.5px; text-align:center; font-family:var(--font-mono); }
+
+  @media print{
+    .topbar, .bookmarks-panel, .overlay-bg, .pipeline-shell, .btn, .prompt-copy, .bookmark-btn{ display:none !important; }
+    body{ background:#fff; color:#000; }
+    .stage-body{ max-height:none !important; }
+    .stage{ break-inside:avoid; border-color:#ccc; }
+  }
+</style>
+</head>
+<body data-theme="dark">
+
+<div class="overlay-bg" id="overlayBg"></div>
+<aside class="bookmarks-panel" id="bookmarksPanel">
+  <h3>Bookmarks <button class="btn icon" id="closeBookmarks" aria-label="Close bookmarks">✕</button></h3>
+  <div id="bookmarksList"></div>
+</aside>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span><b>AI Workflow Architect</b><span class="tag">v1.0</span></div>
+    <div class="topbar-actions">
+      <button class="btn icon" id="bookmarksToggle" title="View bookmarks">★ <span id="bmCount">0</span></button>
+      <button class="btn icon" id="themeToggle" title="Toggle theme">◐</button>
+      <button class="btn" id="printBtn">Print guide</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">End-to-end workflow</div>
+    <h1 class="hero-title">Ship a marketing landing page with plain HTML, CSS &amp; JS — guided by AI at every stage.</h1>
+    <p class="hero-sub">A complete, sequenced build pipeline — not a checklist. Six stages, from discovery to post-launch optimization, each with objectives, tasks, the right AI tool for the job, ready-to-use prompts, and the mistakes to avoid.</p>
+    <div class="hero-path">
+      <span>Software Development</span><span class="sep">→</span>
+      <span>Frontend Development</span><span class="sep">→</span>
+      <span>Vanilla JS / HTML-CSS-JS</span><span class="sep">→</span>
+      <b>Landing Page / Marketing Site</b>
+    </div>
+  </div>
+
+  <div class="pipeline-shell">
+    <div class="pipeline-head">
+      <h2>Build pipeline — click a node to jump in</h2>
+      <span class="section-note" id="pipelineHint">0 of 6 stages complete</span>
+    </div>
+    <div class="pipeline-svg-wrap">
+      <svg class="pipeline" viewBox="0 0 1100 140" id="pipelineSvg">
+        <path class="pipe-line" d="M60,70 L1040,70"></path>
+        <path class="pipe-pulse" d="M60,70 L1040,70"></path>
+        <!-- nodes injected by JS -->
+      </svg>
+    </div>
+    <div class="progress-shell">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label"><span>Overall progress</span><span id="progressPct">0%</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="stages">
+    <div class="section-head">
+      <h2>The pipeline, stage by stage</h2>
+      <span class="section-note">Check off tasks as you go — progress saves automatically to this browser.</span>
+    </div>
+    <div id="stageList"></div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="decision">
+    <div class="section-head">
+      <h2>Decision tree</h2>
+      <span class="section-note">Not sure how to build it? Answer three questions.</span>
+    </div>
+    <div class="tree-card" id="treeCard"></div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="compare">
+    <div class="section-head">
+      <h2>Tool comparison — page builders &amp; assistants</h2>
+      <span class="section-note">How the top AI options stack up for a hand-coded vanilla JS landing page.</span>
+    </div>
+    <div class="compare-wrap">
+      <table class="compare" id="compareTable"></table>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="summary">
+    <div class="section-head"><h2>Workflow summary</h2></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>What you'll have shipped</h3>
+        <p style="font-size:14.5px;">A validated, on-brand, responsive landing page — hand-written HTML/CSS/JS, no framework overhead — with tested copy, working forms, accessible markup, and analytics wired in, produced in roughly <b>14–22 focused hours</b> spread across the six stages above.</p>
+      </div>
+      <div class="card">
+        <h3>Stage time breakdown</h3>
+        <div id="statBlock"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="section-head"><h2>Recommended AI stack</h2></div>
+    <div class="card" id="stackCard"></div>
+  </section>
+
+  <section id="resources">
+    <div class="section-head"><h2>Learning resources</h2></div>
+    <div class="grid-2">
+      <div class="card" id="learnCard"></div>
+      <div class="card" id="communityCard"></div>
+    </div>
+  </section>
+
+  <section id="keywords">
+    <div class="section-head"><h2>Search keywords</h2></div>
+    <div class="card">
+      <div class="chip-row" id="keywordChips"></div>
+    </div>
+  </section>
+
+  <section id="extraprompts">
+    <div class="section-head"><h2>Additional AI prompts</h2></div>
+    <div id="extraPromptsList"></div>
+  </section>
+
+  <section id="future">
+    <div class="section-head"><h2>Future automation opportunities</h2></div>
+    <div class="grid-2" id="futureGrid"></div>
+  </section>
+
+  <footer>AI WORKFLOW ARCHITECT — GENERATED PIPELINE — DATA STORED LOCALLY IN YOUR BROWSER ONLY</footer>
+</div>
+
+<script>
+/* ============ DATA ============ */
+const STAGES = [
+  {
+    id:"discovery", num:1, title:"Discovery & Planning", time:"2–3 hrs",
+    objectives:[
+      "Define the page's single conversion goal (signup, purchase, booking, waitlist).",
+      "Identify the target audience and the one objection the page must overcome.",
+      "Lock a sitemap: sections, order, and the job each section does."
+    ],
+    tasks:[
+      "Write a one-sentence positioning statement.",
+      "List 3 competitor landing pages and note what to borrow or avoid.",
+      "Draft a wireframe outline: hero, proof, features, pricing/CTA, FAQ, footer.",
+      "Decide the primary CTA and where it repeats on the page.",
+      "Set success metrics (conversion rate target, analytics events to track)."
+    ],
+    tools:[
+      {name:"ChatGPT / Claude (chat)", badge:"Strategy", why:"Best for structured reasoning: turning a rough idea into a positioning statement, audience profile, and section-by-section outline in one conversation.", alt:"Perplexity — faster when you need to research competitor pages and cite current examples."},
+      {name:"Notion AI", badge:"Docs", why:"Keeps the brief, sitemap, and stakeholder notes in one living document that updates as decisions change.", alt:"Google Docs + Gemini — fine if your team already lives in Workspace."}
+    ],
+    prompts:[
+      "Act as a conversion strategist. I'm building a landing page for [product/offer] targeting [audience]. Give me: (1) a one-sentence positioning statement, (2) the single biggest objection to overcome, (3) a 6-section wireframe outline with the job each section does.",
+      "List 5 landing pages in the [industry] space known for strong conversion. For each, summarize their hero section structure and primary CTA in one line."
+    ],
+    practices:[
+      "Write the wireframe before any visual design — structure decisions are cheaper to change in outline form.",
+      "Pick one primary metric. Optimizing for two competing goals dilutes the page.",
+      "Keep the brief to one page; anything longer won't get read before build starts."
+    ],
+    mistakes:[
+      "Skipping audience definition and writing copy for 'everyone'.",
+      "Designing the hero before deciding what the page needs to prove.",
+      "No defined success metric, so launch has nothing to measure against."
+    ],
+    outputs:["One-page creative brief","Sitemap / wireframe outline","Success metrics list"],
+    tips:["Timebox discovery to one sitting — a page this size doesn't need a week of research.","Reuse the positioning statement verbatim in your hero prompt in Stage 2 for consistency."]
+  },
+  {
+    id:"copy", num:2, title:"Copy & Content Strategy", time:"2–4 hrs",
+    objectives:[
+      "Turn the positioning statement into a full copy deck: headline, subhead, body, CTAs.",
+      "Write section-specific copy that maps to the wireframe from Stage 1.",
+      "Establish a consistent voice and reading level across every section."
+    ],
+    tasks:[
+      "Draft 5 headline variants and pick one against the objection it must overcome.",
+      "Write body copy for each wireframed section.",
+      "Write 3 CTA button label variants to A/B later.",
+      "Draft FAQ content addressing the top 5 pre-purchase questions.",
+      "Collect or draft testimonial / proof-point copy."
+    ],
+    tools:[
+      {name:"Claude / ChatGPT (long-form)", badge:"Copywriting", why:"Strong at maintaining a consistent voice across a long copy deck and iterating on headline variants quickly.", alt:"Jasper — purpose-built marketing copy templates if you want faster first drafts with less prompting."},
+      {name:"Hemingway Editor", badge:"Clarity", why:"Flags dense or passive sentences so landing page copy stays scannable — critical since most visitors skim.", alt:"Grammarly — better for tone and brand-voice consistency checks across a team."}
+    ],
+    prompts:[
+      "Using this positioning statement: [paste]. Write 5 hero headline options (under 10 words each) and 3 subheadlines, each targeting a different angle: outcome, urgency, social proof, contrast, curiosity.",
+      "Write landing page body copy for a [features/benefits] section based on this outline: [paste]. Keep sentences under 20 words, second person, benefit-first, no jargon.",
+      "Draft an FAQ section (5 Q&As) addressing common objections a [audience] would have before buying [product]."
+    ],
+    practices:[
+      "Write for the specific audience from Stage 1, not a general reader.",
+      "Lead every section with the benefit, then support it with the feature.",
+      "Read copy aloud — anything you stumble on, a visitor will skim past."
+    ],
+    mistakes:[
+      "Letting AI-generated copy stay generic ('unlock your potential') instead of editing in specifics.",
+      "Writing feature lists instead of benefit statements.",
+      "Inconsistent CTA wording across sections, confusing what action to take."
+    ],
+    outputs:["Full copy deck (headline through FAQ)","3 CTA variants","Voice/tone notes for future edits"],
+    tips:["Generate 5 variants, never 1 — first drafts from any model tend toward cliché.","Paste your own past marketing copy as a style reference to keep the voice on-brand."]
+  },
+  {
+    id:"design", num:3, title:"Visual Design System", time:"3–5 hrs",
+    objectives:[
+      "Establish a compact design token set: color, type, spacing, and one signature visual choice.",
+      "Produce a visual reference (mockup or moodboard) before writing CSS.",
+      "Confirm the design works at mobile width first."
+    ],
+    tasks:[
+      "Pick 4–6 named colors and 2 typefaces (display + body).",
+      "Generate or source hero imagery / illustration direction.",
+      "Sketch a mobile-first layout, then expand to desktop.",
+      "Define spacing scale and component states (button hover, focus, disabled)."
+    ],
+    tools:[
+      {name:"v0 by Vercel / Claude (artifact preview)", badge:"Prototyping", why:"Generates a working HTML/CSS starting point from a text description, which is faster to react to than a static mockup.", alt:"Figma + Figma AI — better if you need pixel-precise handoff or a design system beyond this one page."},
+      {name:"Midjourney / Ideogram", badge:"Imagery", why:"Fast way to explore a visual direction for hero art or abstract background elements without a photoshoot.", alt:"Unsplash / Pexels — free stock photography when a generated look isn't the right fit."},
+      {name:"Coolors.co", badge:"Palette", why:"Quickly generates and locks an accessible color palette you can hand straight to CSS custom properties.", alt:"Adobe Color — better if you're extracting a palette from an existing brand image."}
+    ],
+    prompts:[
+      "Suggest a 5-color palette (with hex codes) and a display/body font pairing for a landing page selling [product] to [audience]. The mood should be [adjectives], and avoid generic SaaS-template look.",
+      "Generate a simple HTML/CSS prototype of a landing page hero section with this copy: [paste headline/subhead], using a dark navy background, a single teal accent, and a bold sans-serif headline."
+    ],
+    practices:[
+      "Design mobile-first — most landing page traffic from ads is mobile.",
+      "Limit yourself to one accent color used sparingly; restraint reads as more premium.",
+      "Turn every design decision into a CSS custom property before building components."
+    ],
+    mistakes:[
+      "Designing only for desktop, then retrofitting mobile as an afterthought.",
+      "Using more than 2 typefaces, which makes a one-page site feel unfocused.",
+      "Copying a generic AI-tool aesthetic verbatim instead of adapting it to the brand."
+    ],
+    outputs:["Design token sheet (colors, type, spacing)","Mobile + desktop layout reference","Image/illustration assets or briefs"],
+    tips:["Ask the AI for the token list as CSS variables directly — you'll paste it straight into your stylesheet in Stage 4.","Screenshot your own draft and ask a model to critique contrast and hierarchy before you commit to it."]
+  },
+  {
+    id:"build", num:4, title:"Build — HTML, CSS & JavaScript", time:"4–7 hrs",
+    objectives:[
+      "Translate the wireframe, copy, and design tokens into semantic, responsive markup.",
+      "Implement interactivity: nav, form validation, smooth scroll, any animation.",
+      "Keep the codebase framework-free, fast, and dependency-light."
+    ],
+    tasks:[
+      "Scaffold semantic HTML sections matching the Stage 1 wireframe.",
+      "Write CSS using the token sheet from Stage 3 as custom properties.",
+      "Implement responsive breakpoints, starting from mobile.",
+      "Wire up form handling and client-side validation in vanilla JS.",
+      "Add any scroll/hover interactions and lazy-load images."
+    ],
+    tools:[
+      {name:"GitHub Copilot / Claude Code", badge:"Coding", why:"Best for writing and iterating on real HTML/CSS/JS files in context, autocompleting repetitive markup, and explaining a bug in your existing code.", alt:"Cursor — similar in-editor AI coding, useful if you prefer a dedicated AI-first editor."},
+      {name:"Claude / ChatGPT (chat)", badge:"Debugging", why:"Good for pasting a CSS layout problem or a JS error and getting a specific, explained fix rather than a full rewrite.", alt:"Stack Overflow + AI search summaries — useful for niche browser-compatibility issues."}
+    ],
+    prompts:[
+      "Write semantic, accessible HTML for a landing page hero section with this copy: [paste]. Include a nav, an h1, a subhead, and a primary CTA button. No frameworks — plain HTML.",
+      "Here is my CSS: [paste]. The layout breaks below 480px — the nav overlaps the hero heading. Diagnose the cause and give me the minimal fix.",
+      "Write vanilla JavaScript to validate this contact form (name, email, message) on submit, show inline error messages, and prevent submission until valid — no libraries."
+    ],
+    practices:[
+      "Use semantic elements (nav, main, section, footer) — it helps both SEO and accessibility for free.",
+      "Keep JavaScript additive: the page should be readable and mostly usable with JS disabled.",
+      "Name CSS classes by role (`.cta-primary`), not appearance (`.orange-button`), so redesigns don't require renaming."
+    ],
+    mistakes:[
+      "Accepting AI-generated code without reading it — especially form-handling and validation logic.",
+      "Inline styles scattered through HTML instead of centralized CSS variables.",
+      "Skipping `alt` text and form labels, breaking accessibility and SEO simultaneously."
+    ],
+    outputs:["index.html, styles.css, script.js (or equivalent)","Working, responsive page in a local browser","Form with working client-side validation"],
+    tips:["Ask the AI to explain any snippet it writes in one sentence before you paste it in — it catches misunderstandings early.","Build one section fully (HTML+CSS+JS) before moving to the next, rather than all HTML first."]
+  },
+  {
+    id:"qa", num:5, title:"Testing, QA & Accessibility", time:"2–3 hrs",
+    objectives:[
+      "Verify the page works across real devices, browsers, and connection speeds.",
+      "Confirm the page is usable by keyboard and screen-reader users.",
+      "Catch broken states before real traffic hits the page."
+    ],
+    tasks:[
+      "Test on at least 2 mobile widths, tablet, and desktop.",
+      "Run an accessibility audit (contrast, alt text, focus order, form labels).",
+      "Test the form's success and error states end to end.",
+      "Check page-load performance and image sizes.",
+      "Proofread all copy one final time for typos and broken links."
+    ],
+    tools:[
+      {name:"Lighthouse (Chrome DevTools)", badge:"Auditing", why:"Free, built into the browser, and scores performance, accessibility, best practices, and SEO in one pass with concrete fixes.", alt:"WebPageTest — deeper performance waterfall detail for pages with real ad traffic at stake."},
+      {name:"Claude / ChatGPT (code review)", badge:"Review", why:"Paste your HTML and ask it to flag accessibility issues (missing labels, heading order, contrast) it can catch statically.", alt:"axe DevTools — automated accessibility scanner that runs directly in the browser."}
+    ],
+    prompts:[
+      "Review this HTML for accessibility issues: missing alt text, incorrect heading order, unlabeled form fields, and insufficient color contrast against this palette: [paste tokens]. List issues by severity.",
+      "Here is my Lighthouse performance report: [paste key numbers]. Suggest the 3 highest-impact fixes for a static HTML/CSS/JS page."
+    ],
+    practices:[
+      "Test the actual failure paths — a form submitted empty, a slow 3G connection, a screen reader on the nav.",
+      "Fix accessibility issues at the markup level first; ARIA attributes are a patch, not a substitute for semantic HTML.",
+      "Re-run Lighthouse after every major fix, not just once at the end."
+    ],
+    mistakes:[
+      "Only testing on your own laptop and phone, missing older devices and browsers.",
+      "Treating a 90+ Lighthouse score as 'done' without manually tabbing through the page.",
+      "Fixing performance by compressing images but leaving unused CSS/JS shipped."
+    ],
+    outputs:["Lighthouse report ≥90 on performance & accessibility","Cross-device test notes","Fixed and re-tested form flow"],
+    tips:["Keep a running punch list in your notes panel below and clear it before Stage 6.","Ask AI to generate edge-case test data (long names, special characters, empty fields) for form testing."]
+  },
+  {
+    id:"launch", num:6, title:"Launch, SEO & Optimization", time:"2–3 hrs, then ongoing",
+    objectives:[
+      "Ship the page with correct metadata, analytics, and a fallback for errors.",
+      "Make the page discoverable in search and shareable on social.",
+      "Set up a lightweight loop to test and improve conversion post-launch."
+    ],
+    tasks:[
+      "Write title tag, meta description, and Open Graph tags.",
+      "Add analytics and conversion event tracking.",
+      "Submit the page to search console / set up a sitemap entry.",
+      "Set up a simple A/B test for the headline or CTA.",
+      "Schedule a 2-week check-in to review analytics and iterate."
+    ],
+    tools:[
+      {name:"ChatGPT / Claude (SEO)", badge:"SEO", why:"Fast for drafting metadata variants and clustering the keywords a page should target, based on the copy you already wrote.", alt:"Surfer SEO / Ahrefs — better for competitive keyword-volume research if organic traffic matters long-term."},
+      {name:"Google Analytics 4 + AI insights", badge:"Analytics", why:"Free, tracks conversion events out of the box, and its built-in insights flag anomalies in traffic or drop-off automatically.", alt:"Plausible / Fathom — lighter-weight, privacy-first analytics if GA4's complexity isn't needed."}
+    ],
+    prompts:[
+      "Write a title tag (under 60 characters) and meta description (under 155 characters) for a landing page about [product], optimized for the keyword [primary keyword] without keyword-stuffing.",
+      "Given this landing page copy: [paste], suggest 2 alternative headlines to A/B test against the current one, each targeting a different psychological angle."
+    ],
+    practices:[
+      "Ship with analytics wired in from minute one — you can't analyze data you didn't collect.",
+      "Test one variable at a time (headline OR CTA, not both) so results are interpretable.",
+      "Set a calendar reminder to review analytics — a page nobody revisits doesn't improve."
+    ],
+    mistakes:[
+      "Launching without a 404 or broken-link check.",
+      "Running an A/B test with too little traffic to reach significance, then acting on noise.",
+      "Forgetting Open Graph tags, so shared links show no preview image or title."
+    ],
+    outputs:["Live page with analytics and metadata","A/B test running on headline or CTA","2-week review scheduled"],
+    tips:["Keep a swipe file of every headline/CTA variant tested — it compounds into a copy playbook.","Re-run Lighthouse post-launch; real hosting conditions sometimes differ from local testing."]
+  }
+];
+
+const COMPARE = [
+  {tool:"Claude / ChatGPT (chat)", best:"Copy, code review, debugging help", limits:"No live preview — you paste code back into your editor", cost:"Free tier / $20/mo"},
+  {tool:"v0 by Vercel", best:"Fast HTML/CSS scaffolding from a prompt", limits:"Leans React by default; needs steering for plain HTML/CSS/JS", cost:"Free tier / usage-based"},
+  {tool:"GitHub Copilot", best:"In-editor autocomplete while hand-writing code", limits:"Needs an editor already set up; less useful for planning/copy", cost:"$10–19/mo"},
+  {tool:"Framer AI / Webflow AI", best:"No-code visual builder with AI-assisted layout", limits:"Not hand-written code — harder to fully customize or self-host", cost:"$15+/mo hosting"},
+  {tool:"Midjourney / Ideogram", best:"Hero imagery and visual mood exploration", limits:"Image-only; needs licensing care for commercial use", cost:"$10–30/mo"}
+];
+
+const KEYWORDS = ["landing page copywriting prompts","vanilla js form validation","semantic html landing page","lighthouse accessibility audit","AI landing page generator comparison","CSS custom properties design tokens","conversion rate optimization checklist","mobile-first CSS breakpoints","open graph meta tags generator","A/B testing headline variants"];
+
+const EXTRA_PROMPTS = [
+  {label:"Rewrite for a different audience", body:"Rewrite this landing page copy for a [new audience] instead of the original audience, keeping the same structure and CTA but adjusting vocabulary, tone, and the objection being addressed:\n[paste copy]"},
+  {label:"Generate an FAQ from real questions", body:"Here are support tickets / sales call notes: [paste]. Extract the 5 most common pre-purchase questions and draft concise FAQ answers in our brand voice."},
+  {label:"Audit for trust and credibility", body:"Review this landing page copy and structure: [paste]. Identify where a skeptical first-time visitor would lose trust, and suggest specific proof elements (stats, testimonials, guarantees) to add at each point."},
+  {label:"Compress for a shorter, punchier version", body:"Rewrite this landing page section to be 40% shorter while keeping every distinct benefit claim. Cut filler words, not information:\n[paste section]"}
+];
+
+const FUTURE = [
+  {title:"Auto-generated A/B variants", body:"Pipe your finalized headline/CTA copy into a script that calls an AI API to generate and rotate fresh variants weekly, feeding results back from analytics."},
+  {title:"Content freshness checks", body:"A scheduled job that re-reads competitor landing pages monthly and flags when your copy or offer language has fallen behind the market."},
+  {title:"Automated accessibility regression tests", body:"Wire Lighthouse/axe checks into a pre-deploy script so any future edit to the page can't ship below your accessibility score threshold."},
+  {title:"Personalized hero copy by traffic source", body:"Use lightweight JS to swap headline copy based on UTM parameters, generated in bulk ahead of time for your top 5 ad campaigns."}
+];
+
+const STACK = [
+  {role:"Planning & copy", tool:"Claude or ChatGPT (chat)"},
+  {role:"Visual direction", tool:"Midjourney / Ideogram + Coolors"},
+  {role:"Prototyping", tool:"v0 by Vercel or an AI artifact preview"},
+  {role:"Coding & debugging", tool:"GitHub Copilot or Claude Code"},
+  {role:"QA & accessibility", tool:"Chrome Lighthouse + AI code review"},
+  {role:"SEO & analytics", tool:"AI metadata drafting + GA4"}
+];
+
+/* ============ STATE ============ */
+const LS_KEY = "awa_landing_page_state_v1";
+let state = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+state.tasks = state.tasks || {};
+state.notes = state.notes || {};
+state.bookmarks = state.bookmarks || [];
+state.theme = state.theme || "dark";
+
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+/* ============ RENDER: PIPELINE ============ */
+function renderPipeline(){
+  const svg = document.getElementById("pipelineSvg");
+  document.querySelectorAll(".node-group").forEach(n=>n.remove());
+  const n = STAGES.length;
+  const startX = 60, endX = 1040, y = 70;
+  STAGES.forEach((s,i)=>{
+    const x = startX + (endX-startX) * (i/(n-1));
+    const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("class","node-group" + (isStageDone(s)? " done":""));
+    g.setAttribute("tabindex","0");
+    g.setAttribute("role","button");
+    g.setAttribute("aria-label", "Jump to stage " + s.num + ": " + s.title);
+    g.innerHTML = `
+      <circle class="node-circle" cx="${x}" cy="${y}" r="22"></circle>
+      <text class="node-num" x="${x}" y="${y+6}" text-anchor="middle">${s.num}</text>
+      <text class="node-label" x="${x}" y="${y+42}" text-anchor="middle">${s.title.split(" ")[0]}</text>
+    `;
+    g.addEventListener("click", ()=>{ document.getElementById("stage-"+s.id).scrollIntoView({behavior:"smooth", block:"start"}); openStage(s.id); });
+    g.addEventListener("keypress", e=>{ if(e.key==="Enter") g.dispatchEvent(new Event("click")); });
+    svg.appendChild(g);
+  });
+}
+
+function isStageDone(stage){
+  const total = stage.tasks.length;
+  const done = stage.tasks.filter((_,i)=> state.tasks[stage.id+"-"+i]).length;
+  return total>0 && done===total;
+}
+
+function updateProgress(){
+  let totalTasks=0, doneTasks=0;
+  STAGES.forEach(s=>{ totalTasks += s.tasks.length; s.tasks.forEach((_,i)=>{ if(state.tasks[s.id+"-"+i]) doneTasks++; }); });
+  const pct = totalTasks? Math.round(doneTasks/totalTasks*100):0;
+  document.getElementById("progressFill").style.width = pct+"%";
+  document.getElementById("progressPct").textContent = pct+"%";
+  const doneStages = STAGES.filter(isStageDone).length;
+  document.getElementById("pipelineHint").textContent = doneStages+" of "+STAGES.length+" stages complete";
+  renderPipeline();
+}
+
+/* ============ RENDER: STAGES ============ */
+function openStage(id){
+  document.querySelectorAll(".stage").forEach(el=>{
+    if(el.id === "stage-"+id) el.classList.add("open");
+  });
+}
+
+function renderStages(){
+  const wrap = document.getElementById("stageList");
+  wrap.innerHTML = "";
+  STAGES.forEach(s=>{
+    const el = document.createElement("div");
+    el.className = "stage";
+    el.id = "stage-"+s.id;
+    const doneCount = s.tasks.filter((_,i)=>state.tasks[s.id+"-"+i]).length;
+
+    el.innerHTML = `
+      <div class="stage-header">
+        <div class="stage-num">${String(s.num).padStart(2,"0")}</div>
+        <div class="stage-title-wrap">
+          <h3>${s.title}</h3>
+          <div class="stage-meta">
+            <span>⏱ ${s.time}</span>
+            <span>✓ ${doneCount}/${s.tasks.length} tasks</span>
+          </div>
+        </div>
+        <button class="bookmark-btn ${state.bookmarks.includes(s.id)?'active':''}" data-bm="${s.id}" title="Bookmark this stage">★</button>
+        <span class="chev">▾</span>
+      </div>
+      <div class="stage-body">
+        <div class="stage-body-inner">
+          <div class="col-main">
+            <div class="block">
+              <h4>Objectives</h4>
+              <ul>${s.objectives.map(o=>`<li>${o}</li>`).join("")}</ul>
+            </div>
+            <div class="block">
+              <h4>Tasks</h4>
+              ${s.tasks.map((t,i)=>`
+                <div class="task-item">
+                  <input type="checkbox" data-task="${s.id}-${i}" ${state.tasks[s.id+"-"+i]?'checked':''}>
+                  <label>${t}</label>
+                </div>`).join("")}
+            </div>
+            <div class="block">
+              <h4>Prompt examples</h4>
+              ${s.prompts.map(p=>`
+                <div class="prompt-box">${escapeHtml(p)}<button class="prompt-copy" data-copy="${encodeURIComponent(p)}">Copy</button></div>
+              `).join("")}
+            </div>
+            <div class="block">
+              <h4>Best practices</h4>
+              <ul>${s.practices.map(p=>`<li>${p}</li>`).join("")}</ul>
+            </div>
+            <div class="block">
+              <h4>Common mistakes</h4>
+              ${s.mistakes.map(m=>`<div class="mistake-item"><span class="x">✕</span><span>${m}</span></div>`).join("")}
+            </div>
+          </div>
+          <div class="col-side">
+            <div class="block">
+              <h4>Best AI tools</h4>
+              ${s.tools.map(t=>`
+                <div class="tool-card">
+                  <div class="tool-name"><span>${t.name}</span><span class="badge">${t.badge}</span></div>
+                  <div class="tool-why">${t.why}</div>
+                  <div class="tool-alt"><b>Alternative:</b> ${t.alt}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="block">
+              <h4>Expected outputs</h4>
+              <ul>${s.outputs.map(o=>`<li>${o}</li>`).join("")}</ul>
+            </div>
+            <div class="block">
+              <h4>Efficiency tips</h4>
+              <ul>${s.tips.map(t=>`<li>${t}</li>`).join("")}</ul>
+            </div>
+            <div class="block notes-area">
+              <h4>Notes</h4>
+              <textarea data-notes="${s.id}" placeholder="Jot down decisions, links, or blockers for this stage...">${state.notes[s.id]||""}</textarea>
+              <div class="save-hint">Saved locally as you type</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    wrap.appendChild(el);
+  });
+
+  // interactions
+  wrap.querySelectorAll(".stage-header").forEach(h=>{
+    h.addEventListener("click", (e)=>{
+      if(e.target.closest(".bookmark-btn")) return;
+      h.parentElement.classList.toggle("open");
+    });
+  });
+  wrap.querySelectorAll("[data-task]").forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      state.tasks[cb.dataset.task] = cb.checked;
+      save(); updateProgress(); renderStages();
+    });
+  });
+  wrap.querySelectorAll("[data-notes]").forEach(ta=>{
+    ta.addEventListener("input", ()=>{ state.notes[ta.dataset.notes] = ta.value; save(); });
+  });
+  wrap.querySelectorAll("[data-bm]").forEach(btn=>{
+    btn.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      const id = btn.dataset.bm;
+      const idx = state.bookmarks.indexOf(id);
+      if(idx>-1) state.bookmarks.splice(idx,1); else state.bookmarks.push(id);
+      save(); renderStages(); renderBookmarks();
+    });
+  });
+  wrap.querySelectorAll("[data-copy]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const text = decodeURIComponent(btn.dataset.copy);
+      try{ await navigator.clipboard.writeText(text); btn.textContent="Copied"; setTimeout(()=>btn.textContent="Copy",1400); }
+      catch(e){ btn.textContent="Select & copy"; }
+    });
+  });
+}
+
+function escapeHtml(str){
+  return str.replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+}
+
+/* ============ BOOKMARKS PANEL ============ */
+function renderBookmarks(){
+  document.getElementById("bmCount").textContent = state.bookmarks.length;
+  const list = document.getElementById("bookmarksList");
+  if(state.bookmarks.length===0){
+    list.innerHTML = `<p style="color:var(--muted);font-size:13px;">No bookmarks yet. Click the ★ on any stage to save it here.</p>`;
+    return;
+  }
+  list.innerHTML = state.bookmarks.map(id=>{
+    const s = STAGES.find(x=>x.id===id);
+    return `<div class="bookmark-item" data-goto="${id}">Stage ${s.num} — ${s.title}</div>`;
+  }).join("");
+  list.querySelectorAll("[data-goto]").forEach(item=>{
+    item.addEventListener("click", ()=>{
+      document.getElementById("stage-"+item.dataset.goto).scrollIntoView({behavior:"smooth"});
+      openStage(item.dataset.goto);
+      closeBookmarksPanel();
+    });
+  });
+}
+function openBookmarksPanel(){ document.getElementById("bookmarksPanel").classList.add("open"); document.getElementById("overlayBg").classList.add("open"); }
+function closeBookmarksPanel(){ document.getElementById("bookmarksPanel").classList.remove("open"); document.getElementById("overlayBg").classList.remove("open"); }
+
+/* ============ DECISION TREE ============ */
+const TREE = {
+  q1:{
+    q:"How much control do you need over the final code?",
+    options:[
+      {label:"Full control — I'll hand-code it", next:"q2a"},
+      {label:"Some — I'll edit AI-generated code", next:"q2a"},
+      {label:"None — I want a visual builder", next:"result_builder"}
+    ]
+  },
+  q2a:{
+    q:"Do you need custom interactivity (multi-step forms, animations, calculators)?",
+    options:[
+      {label:"Yes, fairly custom", next:"result_handcode"},
+      {label:"No, mostly static content", next:"q3a"}
+    ]
+  },
+  q3a:{
+    q:"Will non-developers need to edit copy after launch?",
+    options:[
+      {label:"Yes, marketing will edit it", next:"result_cms"},
+      {label:"No, developers own all edits", next:"result_static"}
+    ]
+  },
+  result_handcode:{ result:"Hand-code it: HTML + CSS + vanilla JS", body:"Use GitHub Copilot or Claude Code to accelerate writing the interactive pieces, and Claude/ChatGPT for planning and copy. You get full control over performance and behavior — the right call for anything with custom logic." },
+  result_static:{ result:"Hand-code a static page, no CMS", body:"A single index.html with CSS and light JS is simplest to build, host, and keep fast. Use AI for scaffolding markup and copy, but skip a CMS — it adds maintenance overhead this page doesn't need." },
+  result_cms:{ result:"Hand-code the page, wire content to a lightweight CMS or JSON file", body:"Keep the HTML/CSS/JS you control, but pull editable copy fields from a simple headless CMS or a JSON file so marketing can update text without touching code." },
+  result_builder:{ result:"Use a no-code AI builder (Framer AI / Webflow AI)", body:"If ownership of raw code isn't a priority, a visual AI builder will get you to a polished, responsive page fastest — trading some customization and portability for speed." }
+};
+let treeState = "q1";
+let treePath = [];
+
+function renderTree(){
+  const card = document.getElementById("treeCard");
+  const node = TREE[treeState];
+  if(node.result){
+    card.innerHTML = `
+      <div class="tree-crumbs">${treePath.map(p=>`<span>${p}</span>`).join("")}</div>
+      <div class="tree-result">
+        <h4>Recommendation</h4>
+        <p><b>${node.result}</b><br><br>${node.body}</p>
+      </div>
+      <div style="margin-top:16px;"><button class="btn" id="treeReset">Start over</button></div>
+    `;
+    document.getElementById("treeReset").addEventListener("click", ()=>{ treeState="q1"; treePath=[]; renderTree(); });
+    return;
+  }
+  card.innerHTML = `
+    <div class="tree-crumbs">${treePath.map(p=>`<span>${p}</span>`).join("")}</div>
+    <div class="tree-q">${node.q}</div>
+    <div class="tree-options">${node.options.map((o,i)=>`<button class="btn" data-opt="${i}">${o.label}</button>`).join("")}</div>
+  `;
+  card.querySelectorAll("[data-opt]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const opt = node.options[btn.dataset.opt];
+      treePath.push(opt.label);
+      treeState = opt.next;
+      renderTree();
+    });
+  });
+}
+
+/* ============ COMPARE TABLE ============ */
+function renderCompare(){
+  const table = document.getElementById("compareTable");
+  table.innerHTML = `
+    <thead><tr><th>Tool</th><th>Best for</th><th>Limitations</th><th>Typical cost</th></tr></thead>
+    <tbody>
+      ${COMPARE.map(c=>`<tr><td class="tool-col">${c.tool}</td><td>${c.best}</td><td>${c.limits}</td><td>${c.cost}</td></tr>`).join("")}
+    </tbody>
+  `;
+}
+
+/* ============ CLOSING SECTIONS ============ */
+function renderStats(){
+  document.getElementById("statBlock").innerHTML = STAGES.map(s=>`
+    <div class="stack-row"><span>${s.num}. ${s.title}</span><span class="role">${s.time}</span></div>
+  `).join("");
+}
+function renderStack(){
+  document.getElementById("stackCard").innerHTML = STACK.map(s=>`
+    <div class="stack-row"><span class="role">${s.role}</span><span>${s.tool}</span></div>
+  `).join("");
+}
+function renderLearn(){
+  document.getElementById("learnCard").innerHTML = `
+    <h3>Learning resources</h3>
+    <ul style="font-size:14px;padding-left:18px;margin:0;">
+      <li>MDN Web Docs — HTML, CSS & JavaScript reference</li>
+      <li>web.dev (Google) — performance & accessibility guides</li>
+      <li>Josh W. Comeau's CSS blog — practical layout deep-dives</li>
+      <li>Anthropic / OpenAI prompt engineering guides — for better AI-assisted drafts</li>
+      <li>Nielsen Norman Group — landing page & conversion UX research</li>
+    </ul>`;
+}
+function renderCommunity(){
+  document.getElementById("communityCard").innerHTML = `
+    <h3>Communities</h3>
+    <ul style="font-size:14px;padding-left:18px;margin:0;">
+      <li>Frontend Masters Discord</li>
+      <li>r/webdev and r/FrontendDev</li>
+      <li>Indie Hackers — landing page feedback threads</li>
+      <li>CSS-Tricks community &amp; Dev.to</li>
+      <li>Local/regional "build in public" Twitter/X and Bluesky circles</li>
+    </ul>`;
+}
+function renderKeywords(){
+  document.getElementById("keywordChips").innerHTML = KEYWORDS.map(k=>`<span class="chip">${k}</span>`).join("");
+}
+function renderExtraPrompts(){
+  document.getElementById("extraPromptsList").innerHTML = EXTRA_PROMPTS.map(p=>`
+    <div class="prompt-box"><b style="display:block;margin-bottom:6px;color:var(--accent);font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;">${p.label}</b>${escapeHtml(p.body)}<button class="prompt-copy" data-copy2="${encodeURIComponent(p.body)}">Copy</button></div>
+  `).join("");
+  document.querySelectorAll("[data-copy2]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const text = decodeURIComponent(btn.dataset.copy2);
+      try{ await navigator.clipboard.writeText(text); btn.textContent="Copied"; setTimeout(()=>btn.textContent="Copy",1400);}catch(e){}
+    });
+  });
+}
+function renderFuture(){
+  document.getElementById("futureGrid").innerHTML = FUTURE.map(f=>`
+    <div class="card"><h3>${f.title}</h3><p style="font-size:14px;color:var(--text);margin:0;">${f.body}</p></div>
+  `).join("");
+}
+
+/* ============ THEME / PRINT / BOOKMARK TOGGLES ============ */
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("themeToggle").textContent = state.theme==="dark" ? "◐" : "◑";
+}
+document.getElementById("themeToggle").addEventListener("click", ()=>{
+  state.theme = state.theme==="dark" ? "light" : "dark";
+  save(); applyTheme();
+});
+document.getElementById("printBtn").addEventListener("click", ()=> window.print());
+document.getElementById("bookmarksToggle").addEventListener("click", openBookmarksPanel);
+document.getElementById("closeBookmarks").addEventListener("click", closeBookmarksPanel);
+document.getElementById("overlayBg").addEventListener("click", closeBookmarksPanel);
+
+/* ============ INIT ============ */
+applyTheme();
+renderStages();
+updateProgress();
+renderBookmarks();
+renderTree();
+renderCompare();
+renderStats();
+renderStack();
+renderLearn();
+renderCommunity();
+renderKeywords();
+renderExtraPrompts();
+renderFuture();
+</script>
+</body>
+</html>
